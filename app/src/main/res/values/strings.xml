@@ -1,3 +1,33 @@
 <resources>
-    <string name="app_name">Story App Android</string>
+    <string name="app_name">Story App</string>
+    <string name="login_title">Sign In</string>
+    <string name="login_subtitle">Enter your account to continue</string>
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle">Sign up to start sharing stories</string>
+    <string name="name_hint">Name</string>
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Password</string>
+    <string name="password_error">Password must be at least 8 characters</string>
+    <string name="email_empty_error">Email cannot be empty</string>
+    <string name="name_empty_error">Name cannot be empty</string>
+    <string name="sign_in">Sign In</string>
+    <string name="sign_up">Sign Up</string>
+    <string name="no_account">Don\'t have an account? Register</string>
+    <string name="have_account">Already have an account? Sign In</string>
+    <string name="logout">Logout</string>
+    <string name="stories_title">Story</string>
+    <string name="new_story_title">New Story</string>
+    <string name="detail_title">Detail Story</string>
+    <string name="camera">Camera</string>
+    <string name="gallery">Gallery</string>
+    <string name="description_hint">Description</string>
+    <string name="upload">Upload</string>
+    <string name="empty_stories">No stories available yet.</string>
+    <string name="select_image_first">Please select or capture an image first</string>
+    <string name="description_empty_error">Please enter a story description</string>
+    <string name="register_success">Account created! Please sign in.</string>
+    <string name="upload_success">Story uploaded successfully</string>
+    <string name="add_story_fab_desc">Add new story</string>
+    <string name="story_image_desc">Story image</string>
+    <string name="preview_image_desc">Selected image preview</string>
 </resources>
