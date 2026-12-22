@@ -57,10 +57,6 @@ class RegisterActivity : AppCompatActivity() {
                 binding.edRegisterEmail.error = getString(R.string.email_empty_error)
                 return@setOnClickListener
             }
-            if (password.length < 8) {
-                binding.edRegisterPassword.error = getString(R.string.password_error)
-                return@setOnClickListener
-            }
 
             viewModel.register(name, email, password).observe(this) { result ->
                 when (result) {

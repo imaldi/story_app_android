@@ -54,10 +54,6 @@ class LoginActivity : AppCompatActivity() {
                 binding.edLoginEmail.error = getString(R.string.email_empty_error)
                 return@setOnClickListener
             }
-            if (password.length < 8) {
-                binding.edLoginPassword.error = getString(R.string.password_error)
-                return@setOnClickListener
-            }
 
             viewModel.login(email, password).observe(this) { result ->
                 when (result) {
