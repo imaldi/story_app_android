@@ -1,6 +1,8 @@
 package com.imaldi.story_app_android.ui.add
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -10,8 +12,11 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import com.imaldi.story_app_android.MainActivity
 import com.imaldi.story_app_android.R
 import com.imaldi.story_app_android.data.ResultState
@@ -24,9 +29,12 @@ class AddStoryActivity : AppCompatActivity() {
     private val viewModel by viewModels<AddStoryViewModel> {
         ViewModelFactory.getInstance(this)
     }
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var currentImageUri: Uri? = null
     private var pendingCameraUri: Uri? = null
     private var userToken: String = ""
+    private var currentLat: Double? = null
+    private var currentLon: Double? = null
 
     private val launcherGallery = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -43,6 +51,23 @@ class AddStoryActivity : AppCompatActivity() {
         if (isSuccess) {
             currentImageUri = pendingCameraUri
             showImage()
+        }
+    }
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
+        val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+        if (fineGranted || coarseGranted) {
+            fetchLastLocation()
+        } else {
+            binding.switchLocation.isChecked = false
+            Toast.makeText(
+                this,
+                getString(R.string.location_permission_denied),
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -64,6 +89,8 @@ class AddStoryActivity : AppCompatActivity() {
             onBackPressedDispatcher.onBackPressed()
         }
 
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
         viewModel.getSession().observe(this) { user ->
             userToken = user.token
         }
@@ -71,6 +98,56 @@ class AddStoryActivity : AppCompatActivity() {
         binding.btnGallery.setOnClickListener { startGallery() }
         binding.btnCamera.setOnClickListener { startCamera() }
         binding.buttonAdd.setOnClickListener { uploadStory() }
+        binding.switchLocation.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                getMyLocation()
+            } else {
+                currentLat = null
+                currentLon = null
+            }
+        }
+    }
+
+    private fun getMyLocation() {
+        val finePermission = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val coarsePermission = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (finePermission || coarsePermission) {
+            fetchLastLocation()
+        } else {
+            requestPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    private fun fetchLastLocation() {
+        try {
+            fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+                if (location != null) {
+                    currentLat = location.latitude
+                    currentLon = location.longitude
+                } else {
+                    binding.switchLocation.isChecked = false
+                    Toast.makeText(
+                        this,
+                        getString(R.string.location_not_found),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        } catch (_: SecurityException) {
+            binding.switchLocation.isChecked = false
+        }
     }
 
     private fun startGallery() {
@@ -106,26 +183,27 @@ class AddStoryActivity : AppCompatActivity() {
         }
 
         val imageFile = uriToFile(imageUri, this).reduceFileImage()
-        viewModel.uploadStory(userToken, imageFile, description).observe(this) { result ->
-            when (result) {
-                is ResultState.Loading -> showLoading(true)
-                is ResultState.Success -> {
-                    showLoading(false)
-                    Toast.makeText(this, getString(R.string.upload_success), Toast.LENGTH_SHORT)
-                        .show()
-                    val intent = Intent(this, MainActivity::class.java)
-                    intent.flags =
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
-                    startActivity(intent)
-                    finish()
-                }
+        viewModel.uploadStory(userToken, imageFile, description, currentLat, currentLon)
+            .observe(this) { result ->
+                when (result) {
+                    is ResultState.Loading -> showLoading(true)
+                    is ResultState.Success -> {
+                        showLoading(false)
+                        Toast.makeText(this, getString(R.string.upload_success), Toast.LENGTH_SHORT)
+                            .show()
+                        val intent = Intent(this, MainActivity::class.java)
+                        intent.flags =
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+                        startActivity(intent)
+                        finish()
+                    }
 
-                is ResultState.Error -> {
-                    showLoading(false)
-                    Toast.makeText(this, result.error, Toast.LENGTH_SHORT).show()
+                    is ResultState.Error -> {
+                        showLoading(false)
+                        Toast.makeText(this, result.error, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
-        }
     }
 
     private fun showLoading(isLoading: Boolean) {

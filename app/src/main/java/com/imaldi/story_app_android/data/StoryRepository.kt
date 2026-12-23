@@ -98,18 +98,28 @@ class StoryRepository private constructor(
     fun uploadStory(
         token: String,
         imageFile: File,
-        description: String
+        description: String,
+        lat: Double? = null,
+        lon: Double? = null
     ): LiveData<ResultState<AddStoryResponse>> = liveData {
         emit(ResultState.Loading)
         try {
             val requestBody = description.toRequestBody("text/plain".toMediaType())
+            val latBody = lat?.toString()?.toRequestBody("text/plain".toMediaType())
+            val lonBody = lon?.toString()?.toRequestBody("text/plain".toMediaType())
             val requestImageFile = imageFile.asRequestBody("image/jpeg".toMediaType())
             val multipartBody = MultipartBody.Part.createFormData(
                 "photo",
                 imageFile.name,
                 requestImageFile
             )
-            val response = apiService.uploadStory("Bearer $token", multipartBody, requestBody)
+            val response = apiService.uploadStory(
+                "Bearer $token",
+                multipartBody,
+                requestBody,
+                latBody,
+                lonBody
+            )
             emit(ResultState.Success(response))
         } catch (e: HttpException) {
             val errorBody = e.response()?.errorBody()?.string()

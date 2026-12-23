@@ -11,6 +11,11 @@ class AddStoryViewModel(private val repository: StoryRepository) : ViewModel() {
 
     fun getSession(): LiveData<UserModel> = repository.getSession().asLiveData()
 
-    fun uploadStory(token: String, imageFile: File, description: String) =
-        repository.uploadStory(token, imageFile, description)
+    fun uploadStory(
+        token: String,
+        imageFile: File,
+        description: String,
+        lat: Double? = null,
+        lon: Double? = null
+    ) = repository.uploadStory(token, imageFile, description, lat, lon)
 }

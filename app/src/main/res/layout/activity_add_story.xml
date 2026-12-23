@@ -89,18 +89,29 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/btn_camera" />
 
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switch_location"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/include_location"
+                android:textColor="@color/navy"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ed_add_description" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_add"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="16dp"
                 android:backgroundTint="@color/navy"
                 android:text="@string/upload"
                 android:textColor="@color/white"
                 app:cornerRadius="24dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/ed_add_description" />
+                app:layout_constraintTop_toBottomOf="@id/switch_location" />
 
             <ProgressBar
                 android:id="@+id/progress_bar"
