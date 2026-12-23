@@ -30,4 +30,9 @@
     <string name="add_story_fab_desc">Add new story</string>
     <string name="story_image_desc">Story image</string>
     <string name="preview_image_desc">Selected image preview</string>
+    <string name="retry">Retry</string>
+    <string name="maps">Maps</string>
+    <string name="include_location">Include current location</string>
+    <string name="location_permission_denied">Location permission denied</string>
+    <string name="location_not_found">Current location unavailable</string>
 </resources>

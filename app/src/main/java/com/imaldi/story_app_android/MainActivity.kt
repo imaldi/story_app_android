@@ -11,13 +11,14 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.paging.LoadState
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.imaldi.story_app_android.data.ResultState
 import com.imaldi.story_app_android.databinding.ActivityMainBinding
 import com.imaldi.story_app_android.ui.ViewModelFactory
 import com.imaldi.story_app_android.ui.add.AddStoryActivity
 import com.imaldi.story_app_android.ui.auth.LoginActivity
 import com.imaldi.story_app_android.ui.detail.DetailActivity
+import com.imaldi.story_app_android.ui.main.LoadingStateAdapter
 import com.imaldi.story_app_android.ui.main.MainViewModel
 import com.imaldi.story_app_android.ui.main.StoryAdapter
 
@@ -59,9 +60,27 @@ class MainActivity : AppCompatActivity() {
             }
             startActivity(intent)
         }
+        storyAdapter.addLoadStateListener { loadStates ->
+            val refreshState = loadStates.refresh
+            binding.progressBar.visibility =
+                if (refreshState is LoadState.Loading) View.VISIBLE else View.GONE
+            if (refreshState is LoadState.Error) {
+                Toast.makeText(
+                    this,
+                    refreshState.error.localizedMessage ?: "Failed to load stories",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            val isEmpty = refreshState is LoadState.NotLoading &&
+                loadStates.append.endOfPaginationReached &&
+                storyAdapter.itemCount < 1
+            binding.tvEmpty.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        }
         binding.rvStories.apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
-            adapter = storyAdapter
+            adapter = storyAdapter.withLoadStateFooter(
+                footer = LoadingStateAdapter { storyAdapter.retry() }
+            )
         }
     }
 
@@ -79,25 +98,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadStories(token: String) {
-        viewModel.getStories(token).observe(this) { result ->
-            when (result) {
-                is ResultState.Loading -> {
-                    binding.progressBar.visibility = View.VISIBLE
-                    binding.tvEmpty.visibility = View.GONE
-                }
-
-                is ResultState.Success -> {
-                    binding.progressBar.visibility = View.GONE
-                    storyAdapter.submitList(result.data)
-                    binding.tvEmpty.visibility =
-                        if (result.data.isEmpty()) View.VISIBLE else View.GONE
-                }
-
-                is ResultState.Error -> {
-                    binding.progressBar.visibility = View.GONE
-                    Toast.makeText(this, result.error, Toast.LENGTH_SHORT).show()
-                }
-            }
+        viewModel.getStories(token).observe(this) { pagingData ->
+            storyAdapter.submitData(lifecycle, pagingData)
         }
     }
 

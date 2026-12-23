@@ -2,7 +2,12 @@ package com.imaldi.story_app_android.data
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.liveData
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.liveData
 import com.google.gson.Gson
+import com.imaldi.story_app_android.data.paging.StoryPagingSource
 import com.imaldi.story_app_android.data.pref.UserModel
 import com.imaldi.story_app_android.data.pref.UserPreference
 import com.imaldi.story_app_android.data.remote.response.AddStoryResponse
@@ -63,20 +68,16 @@ class StoryRepository private constructor(
             }
         }
 
-    fun getStories(token: String): LiveData<ResultState<List<ListStoryItem>>> =
-        liveData {
-            emit(ResultState.Loading)
-            try {
-                val response = apiService.getStories("Bearer $token")
-                emit(ResultState.Success(response.listStory))
-            } catch (e: HttpException) {
-                val errorBody = e.response()?.errorBody()?.string()
-                val errorResponse = Gson().fromJson(errorBody, RegisterResponse::class.java)
-                emit(ResultState.Error(errorResponse?.message ?: e.message()))
-            } catch (e: Exception) {
-                emit(ResultState.Error(e.message ?: "Failed to load stories"))
+    fun getStories(token: String): LiveData<PagingData<ListStoryItem>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 5
+            ),
+            pagingSourceFactory = {
+                StoryPagingSource(apiService, token)
             }
-        }
+        ).liveData
+    }
 
     fun uploadStory(
         token: String,

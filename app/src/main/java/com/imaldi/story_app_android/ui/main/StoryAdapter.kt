@@ -2,8 +2,8 @@ package com.imaldi.story_app_android.ui.main
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.imaldi.story_app_android.data.remote.response.ListStoryItem
@@ -11,7 +11,7 @@ import com.imaldi.story_app_android.databinding.ItemStoryBinding
 
 class StoryAdapter(
     private val onItemClick: (ListStoryItem) -> Unit
-) : ListAdapter<ListStoryItem, StoryAdapter.StoryViewHolder>(DIFF_CALLBACK) {
+) : PagingDataAdapter<ListStoryItem, StoryAdapter.StoryViewHolder>(DIFF_CALLBACK) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): StoryViewHolder {
         val binding = ItemStoryBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -19,7 +19,7 @@ class StoryAdapter(
     }
 
     override fun onBindViewHolder(holder: StoryViewHolder, position: Int) {
-        val story = getItem(position)
+        val story = getItem(position) ?: return
         holder.bind(story)
     }
 
