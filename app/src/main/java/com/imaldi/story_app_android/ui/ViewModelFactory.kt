@@ -8,6 +8,7 @@ import com.imaldi.story_app_android.di.Injection
 import com.imaldi.story_app_android.ui.add.AddStoryViewModel
 import com.imaldi.story_app_android.ui.auth.AuthViewModel
 import com.imaldi.story_app_android.ui.main.MainViewModel
+import com.imaldi.story_app_android.ui.maps.MapsViewModel
 
 class ViewModelFactory private constructor(
     private val repository: StoryRepository
@@ -19,6 +20,7 @@ class ViewModelFactory private constructor(
             modelClass.isAssignableFrom(AuthViewModel::class.java) -> AuthViewModel(repository) as T
             modelClass.isAssignableFrom(MainViewModel::class.java) -> MainViewModel(repository) as T
             modelClass.isAssignableFrom(AddStoryViewModel::class.java) -> AddStoryViewModel(repository) as T
+            modelClass.isAssignableFrom(MapsViewModel::class.java) -> MapsViewModel(repository) as T
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

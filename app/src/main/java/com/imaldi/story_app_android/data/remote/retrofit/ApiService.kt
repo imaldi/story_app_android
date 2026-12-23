@@ -38,6 +38,12 @@ interface ApiService {
         @Query("size") size: Int = 20
     ): StoryResponse
 
+    @GET("stories")
+    suspend fun getStoriesWithLocation(
+        @Header("Authorization") token: String,
+        @Query("location") location: Int = 1
+    ): StoryResponse
+
     @Multipart
     @POST("stories")
     suspend fun uploadStory(

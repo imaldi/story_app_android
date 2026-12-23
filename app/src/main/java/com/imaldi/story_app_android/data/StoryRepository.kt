@@ -14,6 +14,7 @@ import com.imaldi.story_app_android.data.remote.response.AddStoryResponse
 import com.imaldi.story_app_android.data.remote.response.ListStoryItem
 import com.imaldi.story_app_android.data.remote.response.LoginResponse
 import com.imaldi.story_app_android.data.remote.response.RegisterResponse
+import com.imaldi.story_app_android.data.remote.response.StoryResponse
 import com.imaldi.story_app_android.data.remote.retrofit.ApiService
 import kotlinx.coroutines.flow.Flow
 import okhttp3.MediaType.Companion.toMediaType
@@ -78,6 +79,21 @@ class StoryRepository private constructor(
             }
         ).liveData
     }
+
+    fun getStoriesWithLocation(token: String): LiveData<ResultState<List<ListStoryItem>>> =
+        liveData {
+            emit(ResultState.Loading)
+            try {
+                val response = apiService.getStoriesWithLocation("Bearer $token")
+                emit(ResultState.Success(response.listStory))
+            } catch (e: HttpException) {
+                val errorBody = e.response()?.errorBody()?.string()
+                val errorResponse = Gson().fromJson(errorBody, StoryResponse::class.java)
+                emit(ResultState.Error(errorResponse?.message ?: e.message()))
+            } catch (e: Exception) {
+                emit(ResultState.Error(e.message ?: "Failed to load story locations"))
+            }
+        }
 
     fun uploadStory(
         token: String,

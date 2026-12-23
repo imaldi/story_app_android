@@ -17,6 +17,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.StoryAppAndroid">
         <activity
+            android:name=".ui.maps.MapsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.add.AddStoryActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
@@ -41,6 +44,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="YOUR_API_KEY" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

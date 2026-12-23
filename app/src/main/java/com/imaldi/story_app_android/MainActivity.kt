@@ -21,6 +21,7 @@ import com.imaldi.story_app_android.ui.detail.DetailActivity
 import com.imaldi.story_app_android.ui.main.LoadingStateAdapter
 import com.imaldi.story_app_android.ui.main.MainViewModel
 import com.imaldi.story_app_android.ui.main.StoryAdapter
+import com.imaldi.story_app_android.ui.maps.MapsActivity
 
 class MainActivity : AppCompatActivity() {
 
@@ -109,10 +110,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_logout) {
-            viewModel.logout()
-            return true
+        return when (item.itemId) {
+            R.id.action_maps -> {
+                startActivity(Intent(this, MapsActivity::class.java))
+                true
+            }
+
+            R.id.action_logout -> {
+                viewModel.logout()
+                true
+            }
+
+            else -> super.onOptionsItemSelected(item)
         }
-        return super.onOptionsItemSelected(item)
     }
 }
